@@ -537,6 +537,33 @@ model is the v1.6 middle-anchor crop, not Canva frames — a lighter version cou
 auto-center the detected subject inside the current crop rect. Low priority until
 real frames/masks exist.
 
+### Pass O — "Make vector" (image → SVG) on Atom — parked, later
+
+[baidu/Unlimited-SVG](https://huggingface.co/baidu/Unlimited-SVG) (MIT, ~3B MoE, 0.5B
+active, 6.3 GB BF16) redraws an image as an SVG. Trial on Atom 2026-12-01 (5 images,
+none from CEEI):
+
+- **Great** for icons, simple logos and charts: a 64 px icon became a clean 1 KB
+  vector in 5 s; a bar chart kept real text and exact colours in 10 s (layout
+  slightly off).
+- **Redraws, doesn't trace** busy logos and photos: an 80s logo lost a letter and
+  a swoosh (81 s); photos became flat illustrations (2½–4½ min).
+- Greedy decoding can loop ("0 0 0 …") until the 30k-token cap: 12 min on the
+  logo. Needs temperature ~0.3 for logos/diagrams, 0.5–0.8 for photos, and a
+  stop-on-repetition guard (look at generated tokens only: the prompt's 1024
+  image tokens share one id).
+
+Shape when picked up: a "Make vector" action on an image (uploads ⋯ menu /
+inspector), run as an **Atom job** (via the job queue, not a waiting request),
+result filed in Uploads as an SVG next to the original. MyCanvas treats SVGs as
+flat images today; recolouring or editing parts would need SVG → layers later.
+
+Atom setup: `~/ai/unlimited-svg` (venv with torch 2.13+cu130 and the model's pinned
+transformers 4.46.3; the model card's torch 2.6 doesn't run on the GB10), trial
+script and outputs in `~/ai/unlimited-svg/trial`. The single weights file has no
+safetensors metadata: load it with `state_dict=load_file(...)` as the model card
+does. Depends on the Atom job queue.
+
 ### Future — local generative model integration (user note)
 
 The user runs local image models (Flux 2, Krea, others). A later integration could
